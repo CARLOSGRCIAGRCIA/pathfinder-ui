@@ -20,6 +20,7 @@ export interface AuthResponse {
     accessToken: string;
     refreshToken: string;
   };
+  token?: string;
 }
 
 export interface ApiResponse<T> {
@@ -57,23 +58,29 @@ export class ApiService {
   }
 
   register(user: User): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/register`, user).pipe(
+    return this.http.post<AuthResponse>(`${this.apiUrl}/users/register`, user).pipe(
       tap((response) => {
-        if (response.success && response.data) {
-          this.setToken(response.data.accessToken);
-          localStorage.setItem('refreshToken', response.data.refreshToken);
+        const token = response.data?.accessToken || response.token;
+        if (token) {
+          this.setToken(token);
+          if (response.data?.refreshToken) {
+            localStorage.setItem('refreshToken', response.data.refreshToken);
+          }
         }
       }),
       catchError(this.handleError),
     );
   }
 
-  login(email: string, password: string): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/login`, { email, password }).pipe(
+  login(username: string, password: string): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/users/login`, { username, password }).pipe(
       tap((response) => {
-        if (response.success && response.data) {
-          this.setToken(response.data.accessToken);
-          localStorage.setItem('refreshToken', response.data.refreshToken);
+        const token = response.data?.accessToken || response.token;
+        if (token) {
+          this.setToken(token);
+          if (response.data?.refreshToken) {
+            localStorage.setItem('refreshToken', response.data.refreshToken);
+          }
         }
       }),
       catchError(this.handleError),
@@ -81,8 +88,7 @@ export class ApiService {
   }
 
   logout(): Observable<any> {
-    const token = this.accessToken.value;
-    return this.http.post(`${this.apiUrl}/auth/logout`, {}).pipe(
+    return this.http.post(`${this.apiUrl}/users/me`, {}).pipe(
       tap(() => {
         this.setToken(null);
         localStorage.removeItem('refreshToken');
@@ -93,15 +99,17 @@ export class ApiService {
 
   refreshToken(): Observable<AuthResponse> {
     const refreshToken = localStorage.getItem('refreshToken');
-    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/refresh`, { refreshToken }).pipe(
-      tap((response) => {
-        if (response.success && response.data) {
-          this.setToken(response.data.accessToken);
-          localStorage.setItem('refreshToken', response.data.refreshToken);
-        }
-      }),
-      catchError(this.handleError),
-    );
+    return this.http
+      .post<AuthResponse>(`${this.apiUrl}/users/refresh-token`, { refreshToken })
+      .pipe(
+        tap((response) => {
+          if (response.success && response.data) {
+            this.setToken(response.data.accessToken);
+            localStorage.setItem('refreshToken', response.data.refreshToken);
+          }
+        }),
+        catchError(this.handleError),
+      );
   }
 
   get<T>(endpoint: string): Observable<ApiResponse<T>> {

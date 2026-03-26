@@ -21,13 +21,13 @@ import { ApiService } from '../../services/api.service';
 
         <form (ngSubmit)="onSubmit()">
           <div class="mb-4">
-            <label class="label">Email</label>
+            <label class="label">Username</label>
             <input
-              type="email"
-              [(ngModel)]="email"
-              name="email"
+              type="text"
+              [(ngModel)]="username"
+              name="username"
               class="input"
-              placeholder="your@email.com"
+              placeholder="Username"
               required
             />
           </div>
@@ -58,7 +58,7 @@ import { ApiService } from '../../services/api.service';
   `,
 })
 export class LoginComponent {
-  email = '';
+  username = '';
   password = '';
   loading = signal(false);
   error = signal('');
@@ -72,7 +72,7 @@ export class LoginComponent {
     this.loading.set(true);
     this.error.set('');
 
-    this.api.login(this.email, this.password).subscribe({
+    this.api.login(this.username, this.password).subscribe({
       next: (response) => {
         if (response.success) {
           this.router.navigate(['/dashboard']);
