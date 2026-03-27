@@ -2,7 +2,11 @@ export interface Map {
   _id?: string;
   name: string;
   description?: string;
-  createdBy?: string;
+  width: number;
+  height: number;
+  start: { x: number; y: number };
+  end: { x: number; y: number };
+  creator?: string;
   createdAt?: Date;
   updatedAt?: Date;
   waypoints?: Waypoint[];
@@ -11,7 +15,7 @@ export interface Map {
 
 export interface Waypoint {
   _id?: string;
-  mapId: string;
+  mapId?: string;
   name: string;
   x: number;
   y: number;
@@ -22,11 +26,12 @@ export interface Waypoint {
 
 export interface Obstacle {
   _id?: string;
-  mapId: string;
+  mapId?: string;
   name: string;
-  type: 'circle' | 'rectangle';
-  position: { x: number; y: number };
-  dimensions: { width?: number; height?: number; radius?: number };
+  x?: number;
+  y?: number;
+  size?: number;
+  type: string;
   createdAt?: Date;
   updatedAt?: Date;
 }

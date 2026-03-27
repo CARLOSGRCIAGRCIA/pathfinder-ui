@@ -88,7 +88,7 @@ export class ApiService {
   }
 
   logout(): Observable<any> {
-    return this.http.post(`${this.apiUrl}/users/me`, {}).pipe(
+    return this.http.post(`${this.apiUrl}/users/logout`, {}).pipe(
       tap(() => {
         this.setToken(null);
         localStorage.removeItem('refreshToken');
@@ -122,10 +122,13 @@ export class ApiService {
 
   post<T>(endpoint: string, data: any): Observable<ApiResponse<T>> {
     return this.http
-      .post<ApiResponse<T>>(`${this.apiUrl}/${endpoint}`, data, {
+      .post<any>(`${this.apiUrl}/${endpoint}`, data, {
         headers: this.getHeaders(),
       })
-      .pipe(catchError(this.handleError));
+      .pipe(
+        tap((response) => console.log('API POST response:', response)),
+        catchError(this.handleError),
+      );
   }
 
   put<T>(endpoint: string, data: any): Observable<ApiResponse<T>> {
